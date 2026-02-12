@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Esethu</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark-gold: #996515;
+            --black: #0a0a0a;
+            --white: #ffffff;
+            --red: #8b0000;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--black);
+            font-family: 'Georgia', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Canvas for Confetti */
+        #confetti-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--gold);
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: glitter 2s infinite;
+        }
+
+        @keyframes glitter {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; filter: brightness(1.2); }
+            100% { opacity: 1; }
+        }
+
+        /* Envelope Styling */
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: var(--red);
+            margin: 0 auto;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.5s;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #a00000;
+            z-index: 2;
+        }
+
+        /* Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, var(--gold), var(--dark-gold));
+            border-radius: 50%;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.5s ease-in-out;
+        }
+
+        .seal-button {
+            background: none;
+            border: none;
+            color: var(--black);
+            font-weight: bold;
+            font-size: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        /* Breaking Seal Animation */
+        .seal-broken {
+            transform: translateX(-50%) scale(1.5);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Letter Styling */
+        .letter {
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            right: 10px;
+            height: 180px;
+            background: var(--white);
+            padding: 20px;
+            box-sizing: border-box;
+            z-index: 1;
+            transition: transform 0.8s ease-in-out;
+            transform: translateY(0);
+            color: var(--black);
+            font-size: 1.1rem;
+            line-height: 1.5;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .letter.pop-out {
+            transform: translateY(-150px) scale(1.1);
+            z-index: 11;
+        }
+
+        .cake-icon { font-size: 50px; display: block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+        <h1>Happy Birthday, Esethu</h1>
+        
+        <div class="envelope-wrapper" id="envelope">
+            <div class="envelope-flap" id="flap"></div>
+            
+            <div class="wax-seal" id="seal">
+                <button class="seal-button">Enter<br>Now</button>
+            </div>
+
+            <div class="letter" id="letter">
+                <p><strong>Happy Birthday, ma'am!</strong></p>
+                <p>I hope you’re able to take some time to celebrate today. Wishing you a beautiful day and a very blessed year ahead!</p>
+                <span class="cake-icon">🎂</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Confetti Animation logic
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const colors = ['#D4AF37', '#FFFFFF', '#996515'];
+
+        function createParticles() {
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 4 + 1,
+                    d: Math.random() * 10,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.random() * 10 - 10
+                });
+            }
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p) => {
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                ctx.stroke();
+            });
+            updateParticles();
+        }
+
+        function updateParticles() {
+            particles.forEach((p) => {
+                p.y += Math.cos(p.d) + 1 + p.r / 2;
+                p.tilt = Math.sin(p.d) * 15;
+                if (p.y > canvas.height) {
+                    p.y = -20;
+                    p.x = Math.random() * canvas.width;
+                }
+            });
+        }
+
+        function animate() {
+            drawParticles();
+            requestAnimationFrame(animate);
+        }
+
+        // Interaction logic
+        const seal = document.getElementById('seal');
+        const letter = document.getElementById('letter');
+        const flap = document.getElementById('flap');
+
+        seal.addEventListener('click', () => {
+            // "Break" the seal
+            seal.classList.add('seal-broken');
+            
+            // Wait a moment then pop the letter
+            setTimeout(() => {
+                flap.style.transform = "rotateX(180deg)";
+                flap.style.zIndex = "0";
+                letter.classList.add('pop-out');
+            }, 500);
+        });
+
+        createParticles();
+        animate();
+    </script>
+</body>
+</html>
